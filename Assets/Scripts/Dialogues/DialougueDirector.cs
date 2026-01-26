@@ -91,6 +91,19 @@ namespace ProjectSingularity.Dialogues
 
             //質問→開示情報の決定
             var disclosure = DisclosureGate.Build(playerText, investigationState, knowledgeDatabase);
+
+            if (investigationState != null && investigationState.discovery != null)
+            {
+                // 開示された知識を状態にマーク
+                foreach (var id in disclosure.disclosedIds)
+                {
+                    bool added = investigationState.discovery.MarkDiscovered(id);
+                    if (added)
+                    {
+                        Debug.Log($"[DialogueDirector] Knowledge disclosed: {id}");
+                    }
+                }
+            }
             // 直接返答モードなら、LLM呼び出しをスキップ
             if (disclosure.shouldBypassLlm)
             {

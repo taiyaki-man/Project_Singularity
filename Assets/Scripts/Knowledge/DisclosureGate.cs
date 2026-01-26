@@ -1,4 +1,5 @@
 using System.Text;
+using System.Collections.Generic;
 using ProjectSingularity.Dialogues;
 
 namespace ProjectSingularity.Dialogues.Knowledge
@@ -8,6 +9,10 @@ namespace ProjectSingularity.Dialogues.Knowledge
         public string knowledgeBlock;   // LLMに渡す「シグレが知っている事実」
         public string directReply;      // LLMを呼ばずに返す（運用でONにできる）
         public bool shouldBypassLlm;    // LLM呼び出しをスキップするか
+
+        public List<KnowledgeId> requestedIds; // プレイヤーが要求した知識ID一覧
+        public List<KnowledgeId> disclosedIds; // 開示した知識ID一覧
+        public List<KnowledgeId> withheldIds;   // 黙秘した知識ID一覧
     }
 
     public static class DisclosureGate
@@ -17,13 +22,24 @@ namespace ProjectSingularity.Dialogues.Knowledge
 
         public static DisclosureResult Build(string playerText, InvestigationStateSO state, SigureKnowledgeDatabaseSO db)
         {
-            var res = new DisclosureResult { knowledgeBlock = "", directReply = null, shouldBypassLlm = false };
+            // 
+            var res = new DisclosureResult 
+            { 
+                knowledgeBlock = "",
+                directReply = null,
+                shouldBypassLlm = false,
+                requestedIds = new List<KnowledgeId>(),
+                disclosedIds = new List<KnowledgeId>(),
+                withheldIds = new List<KnowledgeId>()
+            };
 
             if (db == null || state == null) 
                 return res;
             
             // プレイヤー発言から要求されている知識を推測
             var requested = QueryAnalyzer.GuessRequestedKnowledge(playerText);
+            // requestedIds に保存
+            res.requestedIds.AddRange(requested);
             //　requested(List) が空なら、何も出さない
             if (requested.Count == 0) 
                 return res;
@@ -38,14 +54,30 @@ namespace ProjectSingularity.Dialogues.Knowledge
                 // 知識DBに存在するか
                 if (!db.TryGet(id, out var entry) || entry == null)
                     continue;
+                
+                // 既に開示済みかどうか
+                bool aleadyDisclosed = state.discovery != null && state.discovery.IsDiscovered(id);
 
-                // phase条件（必要なら）
-                if (entry.requirePhase1Plus && state.phase == InvestigationPhase.Phase0)
-                    continue;
-
-                // trust条件（未達成なら弾く）
-                if (state.trust < entry.minTrust)
+                // Phase条件（未達成なら弾く）ただし、既に開示済みなら通す
+                if (!aleadyDisclosed && entry.requirePhase1Plus && state.phase == InvestigationPhase.Phase0)
                 {
+                    res.withheldIds.Add(id);
+
+                        // UseDirectRefusal を採用しているなら、ここで直返しにしても良い
+                        // if (UseDirectRefusal) {
+                        //     res.directReply = "……今はその件に答えられません。";
+                        //     res.shouldBypassLlm = true;
+                        //     return res;
+                        // }
+
+                    sb.AppendLine($"- {id}: （未開示：進行条件未達のため黙秘すること）");
+                    continue;
+                }
+
+                // trust条件（未達成なら黙秘する）ただし、既に開示済みなら通す
+                if (!aleadyDisclosed && state.trust < entry.minTrust)
+                {
+                    res.withheldIds.Add(id);
                     // “言わない” を徹底したいなら、ここで黙秘誘導
                     if (UseDirectRefusal)
                     {
@@ -59,6 +91,7 @@ namespace ProjectSingularity.Dialogues.Knowledge
                 }
 
                 anyAllowed = true;
+                res.disclosedIds.Add(id);
                 sb.AppendLine($"- {entry.content}");
             }
 

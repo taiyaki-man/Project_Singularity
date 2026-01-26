@@ -14,6 +14,8 @@ namespace ProjectSingularity.Dialogues.Knowledge
         [Range(0, 100)]
         public int minTrust = 0;   // このtrust以上で開示
 
-        public bool requirePhase1Plus = false; // 例：Phase1以降で開示など（必要なら）
+        public bool requirePhase1Plus = false; // Phase1以降で開示
+        // public bool requirePhase2Plus = false; // Phase2以降で開示
+
     }
 }

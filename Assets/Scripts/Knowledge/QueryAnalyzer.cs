@@ -30,7 +30,22 @@ namespace ProjectSingularity.Dialogues.Knowledge
                 result.Add(KnowledgeId.SceneInterrogationRoom);
             
             if (t.Contains("被害者") || t.Contains("殺された人") || t.Contains("犠牲者"))
-                result.Add(KnowledgeId.Victim);
+                result.Add(KnowledgeId.VictimName);
+
+            if (t.Contains("ルール") || t.Contains("規則") || t.Contains("アンドロイドの法律"))
+                result.Add(KnowledgeId.RuleOfAndroid);
+
+            if (t.Contains("君") || t.Contains("あなた") || t.Contains("シグレ"))
+            {
+                if (t.Contains("型番") || t.Contains("モデル"))
+                    result.Add(KnowledgeId.MyProductionModel);
+                
+                if (t.Contains("名前") || t.Contains("なまえ"))
+                    result.Add(KnowledgeId.MyProductionName);
+                
+                if (t.Contains("任務") || t.Contains("仕事") || t.Contains("ミッション") || t.Contains("役割"))
+                    result.Add(KnowledgeId.MyMaineTask);
+            }
 
             return result;
         }

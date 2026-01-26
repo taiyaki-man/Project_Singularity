@@ -10,7 +10,11 @@ namespace ProjectSingularity.Dialogues.Knowledge
         BarthCorp,
         TomoniApp,
         SceneInterrogationRoom,
-        Victim,
+        VictimName,
+        RuleOfAndroid,
+        MyProductionModel,
+        MyProductionName,
+        MyMaineTask,
         // 必要に応じて増やす
     }
 }

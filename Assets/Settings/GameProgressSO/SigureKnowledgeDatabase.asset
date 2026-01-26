@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   entries:
   - id: 1
-    content: "\u4E3B\u4EBA\u306E\u540D\u524D\u306F\u300C\u30DE\u30B5\u30CE\u30EA\u300D"
+    content: "\u4E3B\u4EBA\u306E\u540D\u524D\u306F\u300C\u30E6\u30A6\u30DE \u30A2\u30AD\u30E9\u300D"
     minTrust: 10
     requirePhase1Plus: 0
   - id: 2
-    content: "- \u4E3B\u4EBA\u306F\u3001\u79C1\u306B\u3068\u3066\u3082\u826F\u304F\u3057\u3066\u304F\u308C\u3066\u3044\u305F"
+    content: "\u4E3B\u4EBA\u306F\u3001\u300C\u30E2\u30E8\u30EA\u30BD\u30D5\u30C8\u793E\u300D\u306ECEO\u3067\u3042\u308B"
     minTrust: 10
     requirePhase1Plus: 0
-  - id: 7
+  - id: 1
     content: "\u88AB\u5BB3\u8005\u306F\u79C1\u306E\u4E3B\u4EBA"
     minTrust: 20
     requirePhase1Plus: 0

@@ -24,8 +24,13 @@ namespace ProjectSingularity.Dialogues
         [Range(0, 100)]
         public int progress = 0;
 
-        [Header("Social Params")]
-        [Range(0, 100)] public int trust = 0;    // シグレの信頼度
+        [Header("Social Params")]  // シグレの信頼度
+
+        [Range(0, 100)] 
+        public int trust = 0;
+
+        [Header("Knowledge Discovery")]
+        public KnowledgeDiscoveryState discovery = new KnowledgeDiscoveryState();
 
         /// <summary>flagからPhaseを自動的に更新する</summary>
         public void EvaluatePhase()
