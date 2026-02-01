@@ -16,12 +16,26 @@ MonoBehaviour:
   - id: 1
     content: "\u4E3B\u4EBA\u306E\u540D\u524D\u306F\u300C\u30E6\u30A6\u30DE \u30A2\u30AD\u30E9\u300D"
     minTrust: 10
+    dossierText: "\u4E3B\u4EBA\u306E\u540D\u524D"
+    dossierBody: "\u30B7\u30B0\u30EC\u306E\u4E3B\u4EBA\u306E\u540D\u524D\u306F\u300C\u30E6\u30A6\u30DE
+      \u30A2\u30AD\u30E9\u300D"
+    placement: 1
+    backgroundTopic: 0
     requirePhase1Plus: 0
   - id: 2
     content: "\u4E3B\u4EBA\u306F\u3001\u300C\u30E2\u30E8\u30EA\u30BD\u30D5\u30C8\u793E\u300D\u306ECEO\u3067\u3042\u308B"
-    minTrust: 10
+    minTrust: 15
+    dossierText: "\u4E3B\u4EBA\u306E\u8077\u696D"
+    dossierBody: "\u4E3B\u4EBA\u306E\u8077\u696D\u306F\u300C\u30E2\u30E8\u30EA\u30BD\u30D5\u30C8\u793E\u300D\u306ECEO"
+    placement: 1
+    backgroundTopic: 0
     requirePhase1Plus: 0
-  - id: 1
-    content: "\u88AB\u5BB3\u8005\u306F\u79C1\u306E\u4E3B\u4EBA"
+  - id: 12
+    content: "\u79C1\u306F\u4E8B\u4EF6\u5F53\u65E5\u3001\u4E3B\u4EBA\u306E\u81EA\u5B85\u3067\u5BB6\u4E8B\u3092\u3057\u3066\u3044\u305F"
     minTrust: 20
+    dossierText: "\u4E8B\u4EF6\u5F53\u65E5\u306E\u3053\u3068"
+    dossierBody: "\u30B7\u30B0\u30EC\u306F\u4E8B\u4EF6\u5F53\u65E5\u306B\u30E6\u30A6\u30DE
+      \u30A2\u30AD\u30E9\u306E\u81EA\u5B85\u3067\u5BB6\u4E8B\u3092\u3057\u3066\u3044\u305F\u3002"
+    placement: 2
+    backgroundTopic: 0
     requirePhase1Plus: 0

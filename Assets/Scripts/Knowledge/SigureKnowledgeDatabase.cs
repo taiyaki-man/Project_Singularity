@@ -10,6 +10,7 @@ namespace ProjectSingularity.Dialogues.Knowledge
     {
         public List<KnowledgeEntry> entries = new();
 
+        // IDからKnowledgeEntryを取得。なければnull。
         public bool TryGet(KnowledgeId id, out KnowledgeEntry entry)
         {
             foreach (var e in entries)

@@ -32,6 +32,9 @@ namespace ProjectSingularity.Dialogues
         [Header("Knowledge Discovery")]
         public KnowledgeDiscoveryState discovery = new KnowledgeDiscoveryState();
 
+        [Header("Statement Dossier")]
+        public StatementDossierState dossier = new StatementDossierState();
+
         /// <summary>flagからPhaseを自動的に更新する</summary>
         public void EvaluatePhase()
         {

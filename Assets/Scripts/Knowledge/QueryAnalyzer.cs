@@ -47,6 +47,15 @@ namespace ProjectSingularity.Dialogues.Knowledge
                     result.Add(KnowledgeId.MyMaineTask);
             }
 
+            if (t.Contains("事件当日"))
+            {
+                if (t.Contains("何") || t.Contains("どんな")){
+                    if (t.Contains("仕事") || t.Contains("作業") || t.Contains("タスク") || t.Contains("課題") )
+                    {
+                        result.Add(KnowledgeId.Xday_MyWork);
+                    }
+                }
+            }
             return result;
         }
     }

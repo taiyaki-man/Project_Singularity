@@ -15,6 +15,8 @@ namespace ProjectSingularity.Dialogues.Knowledge
         MyProductionModel,
         MyProductionName,
         MyMaineTask,
+
+        Xday_MyWork,
         // 必要に応じて増やす
     }
 }

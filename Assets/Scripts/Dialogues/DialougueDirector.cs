@@ -39,6 +39,10 @@ namespace ProjectSingularity.Dialogues
         private ConversationMemory memory;
         private PromptBuilder promptBuilder;
 
+        private InvestigationStateSO investigationStateTemplate;
+
+        public InvestigationStateSO RuntimeInvestigationState => investigationState;
+
         private void Awake()
         {
             memory = new ConversationMemory { maxTurnsForContext = maxTurnsForContext };
@@ -46,6 +50,15 @@ namespace ProjectSingularity.Dialogues
 
             if (llmCharacter == null)
                 Debug.LogError("[DialogueDirector] LLMCharacter is not assigned.");
+
+            if (investigationState != null)
+            {
+                investigationStateTemplate = investigationState;
+                investigationState = ScriptableObject.Instantiate(investigationStateTemplate);
+                investigationState.name = $"{investigationStateTemplate.name} (Runtime)";
+                investigationState.hideFlags = HideFlags.DontSave; //Playモード停止時に変更が残らないようにする
+
+            }
         }
 
         private void Start()
@@ -69,6 +82,11 @@ namespace ProjectSingularity.Dialogues
             llmCharacter.stop.Add("（");  
             llmCharacter.stop.Add("\n（");   
         }
+
+        private void Update()
+        {
+            Debug.Log($"[StateRef] {name} state={investigationState?.GetInstanceID()} dossier={investigationState?.dossier?.GetHashCode()} timelineCount={investigationState?.dossier?.Timeline?.Count}");
+        }  
 
         public async Task<DialogueTurn> ProcessPlayerUtterance(string playerText)
         {
@@ -107,6 +125,12 @@ namespace ProjectSingularity.Dialogues
             // 直接返答モードなら、LLM呼び出しをスキップ
             if (disclosure.shouldBypassLlm)
             {
+                investigationState.dossier.ApplyDisclosure(
+                    knowledgeDatabase, 
+                    disclosedIds: disclosure.disclosedIds, 
+                    withheldIds: disclosure.withheldIds, 
+                    turnIndex: memory.Turns.Count
+                );
                 var turnBypass = new DialogueTurn(playerText, disclosure.directReply);
                 memory.AddTurn(turnBypass);
                 return turnBypass;
@@ -134,7 +158,6 @@ namespace ProjectSingularity.Dialogues
                 // LLMUnityの呼び出し（プロジェクトの使い方によりメソッド名が違う場合あり）
                 rawResponse = await llmCharacter.Complete(prompt);
 
-
                 // ① echo（プロンプト全文）が返ってきた場合は除去
                 var processed = StripEcho(rawResponse, prompt);
 
@@ -148,6 +171,16 @@ namespace ProjectSingularity.Dialogues
                 Debug.LogError($"[DialogueDirector] LLM call failed: {e}");
                 rawResponse = null;
                 npcText = "……通信ではなく内部処理の問題のようですね。少し、困りました。";
+            }
+
+            if (investigationState != null && investigationState.dossier != null && knowledgeDatabase != null)
+            {
+                investigationState.dossier.ApplyDisclosure(
+                    knowledgeDatabase, 
+                    disclosedIds: disclosure.disclosedIds, 
+                    withheldIds: disclosure.withheldIds, 
+                    turnIndex: memory.Turns.Count
+                );
             }
 
             // ③ 最終レスポンスの保存
