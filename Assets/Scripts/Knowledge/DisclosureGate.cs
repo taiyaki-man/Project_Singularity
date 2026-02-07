@@ -38,6 +38,9 @@ namespace ProjectSingularity.Dialogues.Knowledge
             
             // プレイヤー発言から要求されている知識を推測
             var requested = QueryAnalyzer.GuessRequestedKnowledge(playerText);
+
+            UnityEngine.Debug.Log($"[DisclosureGate] dbIds={string.Join(", ", db.entries.ConvertAll(e => e.id.ToString()))}");
+
             // requestedIds に保存
             res.requestedIds.AddRange(requested);
             //　requested(List) が空なら、何も出さない
@@ -51,6 +54,11 @@ namespace ProjectSingularity.Dialogues.Knowledge
             //　要求された知識を1つずつチェック
             foreach (var id in requested)
             {
+                // デバッグ
+                bool ok = db.TryGet(id, out var ent);
+                UnityEngine.Debug.Log($"[DisclosureGate] TryGet({id})={ok}, entryNull={(ent == null)}");
+                if (!ok || ent == null) continue;
+
                 // 知識DBに存在するか
                 if (!db.TryGet(id, out var entry) || entry == null)
                     continue;
@@ -73,7 +81,6 @@ namespace ProjectSingularity.Dialogues.Knowledge
                     sb.AppendLine($"- {id}: （未開示：進行条件未達のため黙秘すること）");
                     continue;
                 }
-
                 // trust条件（未達成なら黙秘する）ただし、既に開示済みなら通す
                 if (!aleadyDisclosed && state.trust < entry.minTrust)
                 {

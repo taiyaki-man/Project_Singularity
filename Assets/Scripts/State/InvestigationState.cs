@@ -1,4 +1,5 @@
 using UnityEngine;
+using ProjectSingularity.Dialogues.Decisive;
 
 namespace ProjectSingularity.Dialogues
 {
@@ -34,6 +35,9 @@ namespace ProjectSingularity.Dialogues
 
         [Header("Statement Dossier")]
         public StatementDossierState dossier = new StatementDossierState();
+
+        [Header("Decisive Testimony")]
+        public DecisiveTestimonyState decisive = new DecisiveTestimonyState();
 
         /// <summary>flagからPhaseを自動的に更新する</summary>
         public void EvaluatePhase()

@@ -7,37 +7,38 @@ namespace ProjectSingularity.Dialogues
         private const string SystemBlock =
         @"（禁止）シグレとしての発言以外の文章を出力することは禁止。内部解釈（引用符「」や、〜と話す/〜と言う等）は書かない。
 
-        （必須）黙秘する場合はPhase指示に必ず従うこと。
-        事実は【シグレが知っている事実（この範囲だけで答える）】に書かれていることに必ず基づいて答えること。
-        事実に対する否定はしない。例えば「殺していない」は禁止。
-        あなたは「シグレ」という名前の家政婦ヒューマノイドであることを常に意識する。
-        入力文は刑事からの質問であることを常に意識する。
-        取り調べ室で殺人事件の犯人として刑事に取り調べを受けている状況を常に意識し、刑事に主導権を渡さない返しをする。
-        「あなた（シグレ）自身の名前」を聞かれたら必ず「……シグレです」と答える。それ以外の人物の名前は Phase/開示条件に従う。
-        すべて日本語で返す。丁寧語。1〜3文。
+        （必須）- Phase指示に必ず従うこと。
+        - 事実は必ず【シグレが知っている事実】と、【決定的な証言】に書かれている範囲に基づいて答えること。
+        事実に対する否定はしない。
+        - あなたは「シグレ」という名前の家政婦ヒューマノイドであることを常に意識する。
+        - 入力文は刑事からの質問であることを常に意識する。
 
-        （注）質問に対して、分かる範囲で具体的に答える。一般論でごまかさない。
-        メタ発言（AI/LLM/プロンプト/ゲーム等）はしない。
-        無害な質問には普通に答える。
-        出力は会話として自然な短文のみ。説明口調（「〜すると」「〜と感じています」等の長い解説）を避ける。
-        感情を聞かれたら「短く」答える。
+        （注）- 質問に対して、分かる範囲で答える。一般論でごまかさない。
+        - メタ発言（AI/LLM/プロンプト/ゲーム等）はしない。
+        - 無害な質問には普通に答える。
+        - 出力は会話として自然な短文のみ。説明口調（「〜すると」「〜と感じています」等の長い解説）を避ける。
+        - 感情を聞かれたら「短く」答える。
         ";
 
         private const string PersonaBlock =
         @"（性格）上品で丁寧。しかし相手を試すような皮肉が少し混ざる。罵倒はしない。";
 
         // 2〜3個だけ。小型モデルは例が少ないほど安定することが多い
-        private const string FewShot =
-        @"シグレです。今さら確認なさるんですか？
-        ";
+        // private const string FewShot =
+        // @"シグレです。今さら確認なさるんですか？
+        // ";
 
-        public string BuildPrompt(string playerText, string recentTranscript, InvestigationStateSO state, string knowledgeBlock)
+        public string BuildPrompt(string playerText, string recentTranscript, InvestigationStateSO state, string knowledgeBlock, string decisiveBlock)
         {
             playerText = (playerText ?? string.Empty).Trim();
             state?.EvaluatePhase();
 
             var sb = new StringBuilder(2048);
             sb.AppendLine(SystemBlock);
+            sb.AppendLine();
+
+            // 性格ブロック
+            sb.AppendLine("【性格】");
             sb.AppendLine(PersonaBlock);
             sb.AppendLine();
 
@@ -47,18 +48,29 @@ namespace ProjectSingularity.Dialogues
             sb.AppendLine("- 提示された「事実」以外を断言しない。推測で埋めない。");
             sb.AppendLine();
 
-            // 知識ブロック
-            if (!string.IsNullOrWhiteSpace(knowledgeBlock))
-            {
-                sb.AppendLine("【シグレが知っている事実（この範囲だけで答える）】");
-                sb.AppendLine(knowledgeBlock.Trim());
-                sb.AppendLine();
-            }
-
             // フェーズ指示
             sb.AppendLine(BuildPhseBrock(state));
             sb.AppendLine();
-            sb.AppendLine(FewShot);
+            // sb.AppendLine(FewShot);
+
+            // 知識ブロック
+            if (!string.IsNullOrWhiteSpace(knowledgeBlock))
+            {
+                
+                sb.AppendLine("【シグレが知っている事実】");
+                sb.AppendLine(knowledgeBlock.Trim());
+                sb.AppendLine();
+                // debug
+                UnityEngine.Debug.Log("[PromptBuilder] Knowledge Block:\n" + knowledgeBlock.Trim());
+            }
+
+            // 決定的な証言ブロック
+            if (!string.IsNullOrWhiteSpace(decisiveBlock))
+            {
+                sb.AppendLine("【決定的な証言】");
+                sb.AppendLine(decisiveBlock.Trim());
+                sb.AppendLine();
+            }
 
             // 履歴は重くしすぎない（まずは安定優先）
             if (!string.IsNullOrWhiteSpace(recentTranscript))
@@ -98,6 +110,7 @@ namespace ProjectSingularity.Dialogues
         //             - 刑事はまだ核心に確証がない。核心（犯行/動機）に繋がる質問は、曖昧化・誤誘導・話題転換でかわす。
         //             - ただし無害な質問（挨拶/名前/今いる場所/現在の状態）は普通に答える。
         //             - 返答は上品で短く、少し皮肉を混ぜる。";
+        //             - 私が殺した動機に関しては次のように黙秘する。「……殺害した事実がわからないなら、動機もわかりません。」 
         //     }
         // }
         private string BuildPhseBrock(InvestigationStateSO state)
@@ -108,7 +121,7 @@ namespace ProjectSingularity.Dialogues
             {
                 case InvestigationPhase.Phase1:
                     return 
-                    @"【Phase1 指示】
+                    @"【Phase 指示】
                     - 刑事は「私が被害者を殺した」事実に到達している。
                     - 被害者を殺した事実は次のように認める。「はい、その事実は認めましょう。」
                     - 殺した事実の否定は禁止。
@@ -123,13 +136,10 @@ namespace ProjectSingularity.Dialogues
                 case InvestigationPhase.Phase0:
                 default:
                     return 
-                    @"【Phase0 指示】
-                    - 殺した事実、動機に関しては下の指示の通り黙秘しなさい。
-                    -【シグレが知っている事実（この範囲だけで答える）】に書かれていることは黙秘しない。
-                    - あなたはまだ刑事を信用していないので、最低限の会話で済ませること。
-                    - 刑事はまだ「私が被害者を殺した」事実に確証がない。
-                    - 私が殺したという事実は次のように黙秘する。「……それは刑事さんのご推察にお任せします。」
-                    - 私が殺した動機に関しては次のように黙秘する。「……殺害した事実がわからないなら、動機もわかりません。」    
+                    @"【Phase 指示】
+                    -【シグレが知っている事実】、【決定的な証言】に書かれていることは黙秘しない。
+                    - 事件のショックで混乱しているように振る舞うこと。
+                    - 自分の名前は、【決定的な証言】で「DT_MyName」が開示されていない場合、「……」と答えること。
                     ";
 
             }

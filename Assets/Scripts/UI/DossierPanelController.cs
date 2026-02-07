@@ -32,7 +32,6 @@ namespace ProjectSingularity.Dialogues.UI
         {
             // 最小：毎フレーム更新（気になるならイベント化は後で）
             RefreshUnreadBadge();
-            Debug.Log($"[StateRef] {name} state={investigationState?.GetInstanceID()} dossier={investigationState?.dossier?.GetHashCode()} timelineCount={investigationState?.dossier?.Timeline?.Count}");
         }
 
         public void TogglePanel()
@@ -64,6 +63,11 @@ namespace ProjectSingularity.Dialogues.UI
             if (dossierText == null) return;
 
             var sb = new StringBuilder();
+
+            sb.AppendLine("【調書概要】");
+            foreach (var item in investigationState.dossier.Decisive)
+                sb.AppendLine($"- {item.text}");
+            sb.AppendLine();
 
             sb.AppendLine("【時系列調書】");
             foreach (var item in investigationState.dossier.Timeline)

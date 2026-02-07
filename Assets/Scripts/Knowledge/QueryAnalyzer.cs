@@ -6,13 +6,18 @@ namespace ProjectSingularity.Dialogues.Knowledge
     {
         public static List<KnowledgeId> GuessRequestedKnowledge(string playerText)
         {
+            //デバック用ログ
+            UnityEngine.Debug.Log($"[QueryAnalyzer] Analyzing player text: {playerText}");
             // 空チェックと小文字化
             var t = (playerText ?? "").ToLowerInvariant();
             var result = new List<KnowledgeId>();
 
             // 例：主人の名前
-            if (t.Contains("主人") && (t.Contains("名前") || t.Contains("なまえ")))
+            if (t.Contains("主人") && (t.Contains("名前") || t.Contains("なまえ"))){
                 result.Add(KnowledgeId.MasterName);
+                //デバック用ログ
+                UnityEngine.Debug.Log("[QueryAnalyzer] Matched MasterName");
+            }
 
             if (t.Contains("主人") && (t.Contains("どんな") || t.Contains("人物") || t.Contains("プロフィール")))
                 result.Add(KnowledgeId.MasterProfile);

@@ -6,6 +6,7 @@ using System.Text;
 using UnityEngine;
 using LLMUnity; // LLMUnityの名前空間
 using ProjectSingularity.Dialogues.Knowledge;
+using ProjectSingularity.Dialogues.Decisive;
 
 namespace ProjectSingularity.Dialogues
 {
@@ -26,6 +27,12 @@ namespace ProjectSingularity.Dialogues
 
         [Header("Knowledge DataBase")]
         [SerializeField] private SigureKnowledgeDatabaseSO knowledgeDatabase;
+
+        [Header("Decisive Testimony Database")]
+        [SerializeField] private DecisiveTestimonyDatabaseSO decisiveDatabase;
+
+        [Header("Phase Rule Set")]
+        [SerializeField] private DecisivePhaseRuleSetSO decisivePhaseRules;
 
         [Header("Debug Pronpt")]
         [SerializeField] private bool dumpPronptToFile = false;
@@ -83,10 +90,9 @@ namespace ProjectSingularity.Dialogues
             llmCharacter.stop.Add("\n（");   
         }
 
-        private void Update()
-        {
-            Debug.Log($"[StateRef] {name} state={investigationState?.GetInstanceID()} dossier={investigationState?.dossier?.GetHashCode()} timelineCount={investigationState?.dossier?.Timeline?.Count}");
-        }  
+        // private void Update()
+        // {
+        // }  
 
         public async Task<DialogueTurn> ProcessPlayerUtterance(string playerText)
         {
@@ -107,18 +113,43 @@ namespace ProjectSingularity.Dialogues
 
             string transcript = memory.BuildRecentTranscript();
 
-            //質問→開示情報の決定
+            //質問→開示情報の決定(一般知識)
             var disclosure = DisclosureGate.Build(playerText, investigationState, knowledgeDatabase);
+
+            // 開示情報の決定(決定的な証言)
+            var decisiveRes = DecisiveDisclosureGate.Build(playerText, investigationState, decisiveDatabase);
 
             if (investigationState != null && investigationState.discovery != null)
             {
-                // 開示された知識を状態にマーク
+                // 開示された知識をキャッシュする
                 foreach (var id in disclosure.disclosedIds)
                 {
                     bool added = investigationState.discovery.MarkDiscovered(id);
                     if (added)
                     {
                         Debug.Log($"[DialogueDirector] Knowledge disclosed: {id}");
+                    }
+                }
+            }
+
+            if (investigationState != null && investigationState.decisive != null)
+            {
+                // 開示された「決定的な証言」をキャッシュする
+                foreach (var id in decisiveRes.disclosedIds)
+                {
+                    bool added = investigationState.decisive.MarkDisclosed(id);
+                    if (added)
+                    {
+                        Debug.Log($"[DialogueDirector] Decisive testimony disclosed: {id}");
+                    }
+                }
+                // 黙秘された「決定的な証言」をキャッシュする
+                foreach (var id in decisiveRes.withheldIds)
+                {
+                    bool added = investigationState.decisive.MarkWithheld(id);
+                    if (added)
+                    {
+                        Debug.Log($"[DialogueDirector] Decisive testimony withheld: {id}");
                     }
                 }
             }
@@ -131,14 +162,39 @@ namespace ProjectSingularity.Dialogues
                     withheldIds: disclosure.withheldIds, 
                     turnIndex: memory.Turns.Count
                 );
+
+                investigationState.dossier.ApplyDecisiveDisclosure(
+                    decisiveDatabase, 
+                    disclosedIds: decisiveRes.disclosedIds, 
+                    withheldIds: decisiveRes.withheldIds, 
+                    turnIndex: memory.Turns.Count
+                );
+
+                //Phase進行
+                if (decisivePhaseRules != null)
+                {
+                    investigationState.phase = decisivePhaseRules.Evaluate(investigationState.decisive);
+                }
+
                 var turnBypass = new DialogueTurn(playerText, disclosure.directReply);
                 memory.AddTurn(turnBypass);
                 return turnBypass;
             }
             
+            // デバッグ
+            Debug.Log($"[Decisive] requested={decisiveRes.requestedIds?.Count} " +
+            $"disclosed={decisiveRes.disclosedIds?.Count} withheld={decisiveRes.withheldIds?.Count} " +
+            $"blockLen={(decisiveRes.promptBlock?.Length ?? 0)}");
+
+
+            Debug.Log($"[Decisive] block=\n{decisiveRes.promptBlock}");
+
             // プロンプトの組み立て
-            string prompt = promptBuilder.BuildPrompt(playerText, transcript, investigationState, disclosure.knowledgeBlock);
+            string prompt = promptBuilder.BuildPrompt(playerText, transcript, investigationState, disclosure.knowledgeBlock, decisiveRes.promptBlock);
             LastPrompt = prompt;
+
+            // Debug
+            Debug.Log($"[PromptCheck] prompt contains decisiveBlock? {prompt.Contains(decisiveRes.promptBlock ?? "")}");
 
             // デバッグ用：プロンプトをファイルに保存
             string turnDumpPath = null;
@@ -173,6 +229,8 @@ namespace ProjectSingularity.Dialogues
                 npcText = "……通信ではなく内部処理の問題のようですね。少し、困りました。";
             }
 
+            // 開示情報の調書への適用(一般知識)
+
             if (investigationState != null && investigationState.dossier != null && knowledgeDatabase != null)
             {
                 investigationState.dossier.ApplyDisclosure(
@@ -183,6 +241,22 @@ namespace ProjectSingularity.Dialogues
                 );
             }
 
+            // 開示情報の調書への適用(決定的な証言)
+            if (investigationState != null && investigationState.dossier != null && decisiveDatabase != null)
+            {
+                investigationState.dossier.ApplyDecisiveDisclosure(
+                    decisiveDatabase, 
+                    disclosedIds: decisiveRes.disclosedIds, 
+                    withheldIds: decisiveRes.withheldIds, 
+                    turnIndex: memory.Turns.Count
+                );
+            }
+
+            // Phase進行
+            if (decisivePhaseRules != null)
+            {
+                investigationState.phase = decisivePhaseRules.Evaluate(investigationState.decisive);
+            }
             // ③ 最終レスポンスの保存
             LastResponseRaw = rawResponse;
 

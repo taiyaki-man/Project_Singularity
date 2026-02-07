@@ -17,34 +17,14 @@ MonoBehaviour:
   discoveredMotive: 0
   discoveredHiddenTruth: 0
   progress: 0
-  trust: 20
+  trust: 0
   discovery:
-    discoveredIds: 010000000c000000
+    discoveredIds: 
   dossier:
-    timeline:
-    - id: 12
-      placement: 0
-      topic: 4
-      disclosed: 1
-      text: "\u4E8B\u4EF6\u5F53\u65E5\u306E\u3053\u3068"
-      body: "\u30B7\u30B0\u30EC\u306F\u4E8B\u4EF6\u5F53\u65E5\u306B\u30E6\u30A6\u30DE
-        \u30A2\u30AD\u30E9\u306E\u81EA\u5B85\u3067\u5BB6\u4E8B\u3092\u3057\u3066\u3044\u305F\u3002"
-      firstSeenTurn: 3
-    background:
-    - id: 1
-      placement: 1
-      topic: 0
-      disclosed: 1
-      text: "\u4E3B\u4EBA\u306E\u540D\u524D"
-      body: "\u30B7\u30B0\u30EC\u306E\u4E3B\u4EBA\u306E\u540D\u524D\u306F\u300C\u30E6\u30A6\u30DE
-        \u30A2\u30AD\u30E9\u300D"
-      firstSeenTurn: 0
-    - id: 12
-      placement: 1
-      topic: 0
-      disclosed: 1
-      text: "\u4E8B\u4EF6\u5F53\u65E5\u306E\u3053\u3068"
-      body: "\u30B7\u30B0\u30EC\u306F\u4E8B\u4EF6\u5F53\u65E5\u306B\u30E6\u30A6\u30DE
-        \u30A2\u30AD\u30E9\u306E\u81EA\u5B85\u3067\u5BB6\u4E8B\u3092\u3057\u3066\u3044\u305F\u3002"
-      firstSeenTurn: 3
-    hasUnreadUpdate: 1
+    timeline: []
+    background: []
+    decisive: []
+    hasUnreadUpdate: 0
+  decisive:
+    disclosed: 
+    withheld: 

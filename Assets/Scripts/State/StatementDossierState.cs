@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using ProjectSingularity.Dialogues.Knowledge;
+using ProjectSingularity.Dialogues.Decisive;
 
 namespace ProjectSingularity.Dialogues
 {
-    public enum DossierPlacement { Timeline, Background, Both }
+    public enum DossierPlacement { Timeline, Background, Both, Decisive }
 
     public enum BackgroundTopic 
     { 
@@ -34,10 +35,12 @@ namespace ProjectSingularity.Dialogues
     {
         [SerializeField] private List<DossierItem> timeline = new();
         [SerializeField] private List<DossierItem> background = new();
+        [SerializeField] private List<DossierItem> decisive = new();
         [SerializeField] private bool hasUnreadUpdate;
 
         public IReadOnlyList<DossierItem> Timeline => timeline;
         public IReadOnlyList<DossierItem> Background => background;
+        public IReadOnlyList<DossierItem> Decisive => decisive;
         public bool HasUnreadUpdate => hasUnreadUpdate;
 
         public void MarkRead() => hasUnreadUpdate = false;
@@ -48,6 +51,10 @@ namespace ProjectSingularity.Dialogues
         /// - 黙秘でも載せる（ヒント）
         /// - 後から開示されたら同じ行を更新する
         /// </summary>
+
+        // -------------------------------
+        // 通常知識の調書更新
+        // -------------------------------
         public bool ApplyDisclosure(
             SigureKnowledgeDatabaseSO db,
             IReadOnlyList<KnowledgeId> disclosedIds,
@@ -119,7 +126,84 @@ namespace ProjectSingularity.Dialogues
             return changed;
         }
 
+        // -------------------------------
+        // 決定的証言の調書更新
+        // -------------------------------
+        public bool ApplyDecisiveDisclosure(
+            DecisiveTestimonyDatabaseSO db,
+            IReadOnlyList<KnowledgeId> disclosedIds,
+            IReadOnlyList<KnowledgeId> withheldIds,
+            int turnIndex = -1)
+        {
+            bool changed = false;
+            if (db == null) return false;
+
+            // 黙秘（未開示）
+            if (withheldIds != null)
+            {
+                foreach (var id in withheldIds)
+                {
+                    if (!db.TryGet(id, out var entry) || entry == null) continue;
+                    changed |= UpsertFromDecisiveEntry(entry, disclosed: false, turnIndex);
+                }
+            }
+
+            // 開示（黙秘より強いので上書き）
+            if (disclosedIds != null)
+            {
+                foreach (var id in disclosedIds)
+                {
+                    if (!db.TryGet(id, out var entry) || entry == null) continue;
+                    changed |= UpsertFromDecisiveEntry(entry, disclosed: true, turnIndex);
+                }
+            }
+
+            if (changed) hasUnreadUpdate = true;
+            return changed;
+        }
+
+        private bool UpsertFromDecisiveEntry(DecisiveTestimonyEntry entry, bool disclosed, int turnIndex)
+        {
+            // 一覧用
+            string newText = disclosed
+                ? entry.dossierText
+                : $"【{entry.dossierText}：これについては黙秘している】";
+
+            // 本文（将来拡張用）：開示時のみ保持
+            string newBody = null;
+            if (disclosed)
+                newBody = string.IsNullOrWhiteSpace(entry.dossierBody) ? entry.content : entry.dossierBody;
+
+            bool changed = false;
+
+            // 1) 調書概要（決定的証言）に必ず載せる（ここは section=Decisive で固定）
+            changed |= UpsertList(decisive, entry.id, DossierPlacement.Decisive, BackgroundTopic.Other, disclosed, newText, newBody, turnIndex);
+
+            // 2) entryの placement に応じて Timeline / Background にも載せる
+            switch (entry.placement)
+            {
+                case DossierPlacement.Timeline:
+                    changed |= UpsertList(timeline, entry.id, DossierPlacement.Timeline, BackgroundTopic.Other, disclosed, newText, newBody, turnIndex);
+                    break;
+
+                case DossierPlacement.Background:
+                    changed |= UpsertList(background, entry.id, DossierPlacement.Background, entry.backgroundTopic, disclosed, newText, newBody, turnIndex);
+                    break;
+
+                case DossierPlacement.Both:
+                    changed |= UpsertList(timeline, entry.id, DossierPlacement.Timeline, BackgroundTopic.Other, disclosed, newText, newBody, turnIndex);
+                    changed |= UpsertList(background, entry.id, DossierPlacement.Background, entry.backgroundTopic, disclosed, newText, newBody, turnIndex);
+                    break;
+            }
+
+            return changed;
+        }
+
+        // -------------------------------
+        // 共通ヘルパー
+        // -------------------------------
         // 指定リストにDossierItemを追加・更新するヘルパー
+        //
         private bool UpsertList(
             List<DossierItem> list,
             KnowledgeId id,
@@ -162,6 +246,14 @@ namespace ProjectSingularity.Dialogues
                 firstSeenTurn = turnIndex
             });
             return true;
+        }
+
+        public void ClearAll()
+        {
+            timeline.Clear();
+            background.Clear();
+            decisive.Clear();
+            hasUnreadUpdate = false;
         }
     }
 }
