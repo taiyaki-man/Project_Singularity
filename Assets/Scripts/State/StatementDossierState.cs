@@ -167,7 +167,7 @@ namespace ProjectSingularity.Dialogues
             // 一覧用
             string newText = disclosed
                 ? entry.dossierText
-                : $"【{entry.dossierText}：これについては黙秘している】";
+                : $"{entry.dossierText}：これについては黙秘している";
 
             // 本文（将来拡張用）：開示時のみ保持
             string newBody = null;

@@ -66,17 +66,29 @@ namespace ProjectSingularity.Dialogues.UI
 
             sb.AppendLine("【調書概要】");
             foreach (var item in investigationState.dossier.Decisive)
-                sb.AppendLine($"- {item.text}");
+            {
+                sb.AppendLine($"- {item.text}");             
+                if (!string.IsNullOrWhiteSpace(item.body)) 
+                sb.Append($"{item.body}");
+            }
             sb.AppendLine();
 
             sb.AppendLine("【時系列調書】");
             foreach (var item in investigationState.dossier.Timeline)
+            {
                 sb.AppendLine($"- {item.text}");
+                if (!string.IsNullOrWhiteSpace(item.body))
+                sb.Append($"{item.body}");
+            }
             sb.AppendLine();
 
             sb.AppendLine("【背景調書】");
             foreach (var item in investigationState.dossier.Background)
+            {
                 sb.AppendLine($"- {item.text}");
+                if (!string.IsNullOrWhiteSpace(item.body))
+                sb.Append($"{item.body}");
+            }
 
             dossierText.text = sb.ToString();
         }

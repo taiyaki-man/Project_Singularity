@@ -257,6 +257,7 @@ namespace ProjectSingularity.Dialogues
             {
                 investigationState.phase = decisivePhaseRules.Evaluate(investigationState.decisive);
             }
+            
             // ③ 最終レスポンスの保存
             LastResponseRaw = rawResponse;
 
