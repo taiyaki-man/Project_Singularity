@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de01310955ebb49b0a6429cf2159c856, type: 3}
   m_Name: DecisivePhaseRuleSet
   m_EditorClassIdentifier: 
-  phase1Required: 
+  phase1Required: e8030000
   phase2Required: 
   phase3Required: 

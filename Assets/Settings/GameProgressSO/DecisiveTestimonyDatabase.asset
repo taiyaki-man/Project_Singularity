@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   entries:
   - id: 1000
-    keywords: []
+    keywords:
+    - "\u540D\u524D"
     keywordClauses:
     - anyOf:
       - "\u541B"
@@ -23,13 +24,12 @@ MonoBehaviour:
     - anyOf:
       - "\u540D\u524D"
       - "\u6C0F\u540D"
-      - "\u3042\u306A\u305F"
     disclosePhase: 0
     minTrust: 10
     requiredKnowledgeIds: 
     requiredDecisiveIds: 
     content: "\u79C1\u306E\u540D\u524D\u306F\u300C\u30B7\u30B0\u30EC\u300D"
-    dossierText: "\u975E\u8074\u53D6\u8005\u6C0F\u540D"
+    dossierText: "\u6C0F\u540D"
     dossierBody: "\u30B7\u30B0\u30EC"
     placement: 3
     backgroundTopic: 0
