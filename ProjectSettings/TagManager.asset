@@ -41,3 +41,18 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: BG
+    uniqueID: 3184523259
+    locked: 0
+  - name: CharactorBack
+    uniqueID: 2718228489
+    locked: 0
+  - name: Props
+    uniqueID: 1886759795
+    locked: 0
+  - name: CharactorFront
+    uniqueID: 3051590271
+    locked: 0
+  - name: UI
+    uniqueID: 4019082689
+    locked: 0

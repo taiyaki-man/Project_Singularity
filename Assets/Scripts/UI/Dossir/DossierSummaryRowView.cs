@@ -37,6 +37,8 @@ namespace ProjectSingularity.Dialogues.UI
                 layoutElement.preferredHeight = fixedHeight;
             }
 
+            // if (unreadBadge != null) unreadBadge.SetActive(showUnread);
+
             // UpdatePreferredHeight();
         }
 

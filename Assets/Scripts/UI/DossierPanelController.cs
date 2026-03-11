@@ -146,6 +146,7 @@ namespace ProjectSingularity.Dialogues.UI
                 // 取得状態に応じて本文を設定
                 string body = null;
 
+                // 決定的証言の取得状態を確認して、本文を表示/伏せ字/非表示に切り替え
                 if (investigationState.decisive != null && investigationState.decisive.IsDisclosed(entry.id))
                 {
                     body = string.IsNullOrWhiteSpace(entry.dossierBody) ? "dossierBody missing": entry.dossierBody;
@@ -154,7 +155,6 @@ namespace ProjectSingularity.Dialogues.UI
                 {
                     body = withheldText;
                 }
-                // else: 未取得 → body=null（非表示）
 
                 var row = Instantiate(rowPrefab, summaryRowsRoot);
                 row.Bind(title, body);
