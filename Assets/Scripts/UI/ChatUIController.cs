@@ -83,6 +83,10 @@ public class ChatUIController : MonoBehaviour
     private DialogueTurn _cachedTurn;
     private bool _responseReady = false;
 
+    // Debug prompt runner から任意の返答文字列を直接流し込むための一時バッファ
+    private string _debugInjectedNpcText;
+    private bool _hasDebugInjectedNpcText = false;
+
     private void Awake()
     {
          // 安全側：未設定ならnullでも落ちないように
@@ -331,7 +335,17 @@ public class ChatUIController : MonoBehaviour
         if (screenButton != null) screenButton.gameObject.SetActive(true);
 
         string npcText = "……";
-        if (_cachedTurn != null)
+
+        // DebugPromptRunner から直接注入された文を最優先で使う
+        if (_hasDebugInjectedNpcText)
+        {
+            npcText = EscapeRichText(_debugInjectedNpcText ?? "");
+            AppendNpcLine(npcText);
+
+            _debugInjectedNpcText = null;
+            _hasDebugInjectedNpcText = false;
+        }
+        else if (_cachedTurn != null)
         {
             npcText = EscapeRichText(_cachedTurn.npcText ?? "");
             AppendNpcLine(npcText);
@@ -553,4 +567,29 @@ public class ChatUIController : MonoBehaviour
             .Replace("<", "&lt;")
             .Replace(">", "&gt;");
     }
+
+    // ====== Debug用API ======
+        public IEnumerator DebugEnterWaiting()
+    {
+        // 既存の Waiting 遷移処理を呼ぶ
+        EnterWaiting();
+        yield return null;
+    }
+
+    public IEnumerator DebugPlayPlayerLine(string text)
+    {
+        // 既存の PlayerTyping 演出を呼ぶ
+        EnterPlayerTyping(text);
+        yield return null;
+    }
+
+    public IEnumerator DebugPlaySigureLine(string text)
+    {
+        // Debug 用に返答テキストを直接注入してから既存の SigureTyping 演出を使う
+        _debugInjectedNpcText = text;
+        _hasDebugInjectedNpcText = true;
+        EnterSigureTyping();
+        yield return null;
+    }
 }
+

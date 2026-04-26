@@ -3,6 +3,8 @@ using System.Threading.Tasks;
 using System.Linq;
 using System.IO;
 using System.Text;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using LLMUnity; // LLMUnityの名前空間
 using ProjectSingularity.Dialogues.Knowledge;
@@ -436,5 +438,26 @@ namespace ProjectSingularity.Dialogues
             return s;
         }
 
+        // ====== Debug用API ======
+        public async Task<(string npcText, string rawResponse)> RunRawPromptForDebug(string prompt)
+        {
+            if (llmCharacter == null)
+                return ("（エラー：LLMCharacter が未設定です）", null);
+
+            try
+            {
+                string rawResponse = await llmCharacter.Complete(prompt);
+                var processed = StripEcho(rawResponse, prompt);
+                string npcText = PostProcess(processed);
+                return (npcText, rawResponse);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[DialogueDirector] LLM call failed: {e}");
+                return ("（エラー：LLM呼び出しに失敗しました）", null);
+            }
+
+        }
     }
+
 }
